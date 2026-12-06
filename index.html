@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>조색 마스터 — RYB+W 물감 믹싱 게임</title>
+  <title>조색 마스터 — RYB+W+K 물감 믹싱 게임</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -52,14 +52,14 @@
           <span class="w-4 h-4 rounded-full bg-[#2962ff] ring-2 ring-[#181b24]"></span>
           <span class="w-4 h-4 rounded-full bg-[#f9fafb] ring-2 ring-[#181b24]"></span>
         </div>
-        <span class="text-xs font-bold uppercase tracking-widest text-indigo-300">RYB+W Studio</span>
+        <span class="text-xs font-bold uppercase tracking-widest text-indigo-300">RYB+W+K Studio</span>
       </div>
       <span id="lobbyBestBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/10 text-gray-200">최고 기록: -</span>
     </div>
 
     <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">조색 마스터</h1>
     <p class="text-xs sm:text-sm text-gray-400 mt-1.5 leading-relaxed">
-      빨강·노랑·파랑·하양 네 가지 물감을 직접 짜고 나이프로 섞어 목표 색상을 재현하거나, 프리 캔버스에서 자유롭게 색을 만들어보세요.
+      빨강·노랑·파랑·하양·검정 다섯 가지 물감을 직접 짜고 나이프로 섞어 목표 색상을 재현하거나, 프리 캔버스에서 자유롭게 색을 만들어보세요.
     </p>
 
     <div class="mt-6 space-y-3">
@@ -285,7 +285,7 @@
         </div>
       </div>
 
-      <div id="toolsGrid" class="grid grid-cols-5 gap-1.5 sm:gap-2">
+      <div id="toolsGrid" class="grid grid-cols-6 gap-1 sm:gap-1.5">
         <!-- R 튜브 -->
         <button id="toolR" data-tool="R" type="button" draggable="false" class="tube-btn flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-[#222633] border-2 border-[#ff3b3b]/40 hover:border-[#ff3b3b]">
           <div class="w-8 h-5 rounded-full bg-gradient-to-r from-[#b80000] via-[#ff2a2a] to-[#ff6b6b] shadow-md shadow-red-600/30 border border-white/20"></div>
@@ -310,8 +310,8 @@
           <span class="text-[11px] sm:text-xs font-extrabold text-gray-100">W 하양</span>
         </button>
 
-        <!-- K 검정 튜브 (프리 캔버스 전용) -->
-        <button id="toolK" data-tool="K" type="button" draggable="false" class="hidden tube-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1.5 sm:px-2 rounded-xl bg-[#222633] border-2 border-gray-500/50 hover:border-gray-300">
+        <!-- K 검정 튜브 -->
+        <button id="toolK" data-tool="K" type="button" draggable="false" class="tube-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1.5 sm:px-2 rounded-xl bg-[#222633] border-2 border-gray-500/50 hover:border-gray-300">
           <div class="w-8 h-5 rounded-full bg-gradient-to-r from-[#09090b] via-[#1f2937] to-[#374151] shadow-md shadow-black/50 border border-white/20"></div>
           <span class="text-[11px] sm:text-xs font-extrabold text-gray-300">K 검정</span>
         </button>
@@ -437,8 +437,8 @@
         <button id="closeHelpBtn" type="button" class="text-gray-400 hover:text-white text-sm font-bold px-2 py-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <ul class="text-xs sm:text-sm text-gray-300 space-y-2.5 leading-relaxed">
-        <li><strong class="text-indigo-300">01. 4색 팔레트:</strong> <strong>R(빨강), Y(노랑), B(파랑), W(하양)</strong> 4가지 물감만 사용해서 목표 색상을 만들어내는 게임입니다.</li>
-        <li><strong class="text-indigo-300">02. 물감(RYB) 혼합:</strong> 노랑 + 파랑 = 초록, 빨강 + 노랑 = 주황, 빨강 + 파랑 = 보라가 됩니다. 하양을 섞으면 밝아지고 파스텔 톤이 됩니다.</li>
+        <li><strong class="text-indigo-300">01. 5색 팔레트:</strong> <strong>R(빨강), Y(노랑), B(파랑), W(하양), K(검정)</strong> 다섯 가지 물감으로 목표 색상을 만들어보세요.</li>
+        <li><strong class="text-indigo-300">02. 물감(RYB) 혼합:</strong> 노랑 + 파랑 = 초록, 빨강 + 노랑 = 주황, 빨강 + 파랑 = 보라가 됩니다. 하양을 섞으면 밝아지고 파스텔 톤이 되며, 검정을 섞으면 어두워집니다.</li>
         <li><strong class="text-indigo-300">03. 어두운 톤:</strong> 빨강·노랑·파랑 세 색을 조금씩 함께 섞으면 짙은 브라운/다크 톤이 만들어집니다.</li>
         <li><strong class="text-indigo-300">04. 돋보기 판정:</strong> 원형 돋보기를 가장 고르게 섞인 위치로 옮긴 뒤 <strong>완성! 판정하기</strong>를 누르세요. 렌즈 안에 얼룩이 남아 있으면 점수가 깎입니다.</li>
       </ul>
@@ -1252,7 +1252,7 @@
         let comment = '조금만 더 미세하게 비율을 맞춰보세요!';
         if (finalScore >= 97) {
           grade = 'MASTER · 신의 눈';
-          comment = '완벽에 가깝습니다! 4가지 물감만으로 이걸 만들어내셨네요.';
+          comment = '완벽에 가깝습니다! 다섯 가지 물감만으로 이걸 만들어내셨네요.';
         } else if (finalScore >= 92) {
           grade = 'S등급 · 조색 장인';
           comment = '아주 훌륭합니다! 거의 똑같은 색감이에요.';
@@ -1488,9 +1488,8 @@
           targetCard.classList.remove('hidden');
           difficultySelect.classList.remove('hidden');
           brushSizeControl.classList.add('hidden');
-          toolButtons.K.classList.add('hidden');
-          toolsGrid.className = 'grid grid-cols-5 gap-1.5 sm:gap-2';
-          if (activeTool === 'K') selectTool('R');
+          toolButtons.K.classList.remove('hidden');
+          toolsGrid.className = 'grid grid-cols-6 gap-1 sm:gap-1.5';
           showLens = true;
           difficultySelect.value = difficulty;
           roundNum = 1;
