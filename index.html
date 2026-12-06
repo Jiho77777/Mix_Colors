@@ -1,1 +1,1700 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>조색 마스터</title><style>*{box-sizing:border-box}body{margin:0;background:#fff7ed;color:#352b27;font-family:system-ui,sans-serif;text-align:center;padding:22px}.wrap{max-width:560px;margin:auto}h1{font-size:32px;margin:8px}.sub{color:#76665e}.colors{display:flex;gap:12px;justify-content:center;margin:22px 0}.swatch{width:92px;height:92px;border:0;border-radius:22px;color:white;font-size:16px;font-weight:800;box-shadow:0 5px 12px #0002;cursor:pointer}.red{background:#e94343}.blue{background:#3677e8}.yellow{background:#f5c928;color:#493900}.panels{display:flex;gap:16px;justify-content:center;margin:24px auto}.panel{flex:1;max-width:210px}.paint{height:135px;border-radius:22px;border:5px solid white;box-shadow:0 4px 14px #0002;background:#eee}.label{font-weight:700;margin:8px}.count{font-size:13px;color:#76665e}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}button.action{border:0;border-radius:14px;padding:12px 20px;font-weight:800;font-size:15px;cursor:pointer;background:#493a32;color:white}.action.light{background:#eadfd5;color:#493a32}#message{min-height:28px;font-weight:700;margin:16px}.score{font-weight:800;color:#9b5b35}</style></head><body><main class="wrap"><h1>🎨 조색 마스터</h1><p class="sub">목표 색깔을 보고 물감을 섞어 똑같은 색을 만들어 봐!</p><div class="panels"><section class="panel"><div class="label">목표 색깔</div><div id="target" class="paint"></div></section><section class="panel"><div class="label">내가 만든 색</div><div id="mix" class="paint"></div></section></div><div class="colors"><button class="swatch red" onclick="add('red')">빨강<br>＋</button><button class="swatch blue" onclick="add('blue')">파랑<br>＋</button><button class="swatch yellow" onclick="add('yellow')">노랑<br>＋</button></div><div id="counts" class="count">빨강 0 · 파랑 0 · 노랑 0</div><div class="actions"><button class="action" onclick="check()">정답 확인</button><button class="action light" onclick="resetMix()">다시 섞기</button><button class="action light" onclick="newRound()">새 문제</button></div><div id="message">물감을 골라 섞어 보세요!</div><div class="score">점수: <span id="score">0</span></div></main><script>const rgb={red:[225,48,48],blue:[40,91,205],yellow:[247,204,35]};let counts={red:0,blue:0,yellow:0},goal={},score=0;function color(c){let n=c.red+c.blue+c.yellow;if(!n)return "#f2eee9";let r=0,g=0,b=0;for(let k in c){r+=rgb[k][0]*c[k];g+=rgb[k][1]*c[k];b+=rgb[k][2]*c[k]}r=Math.round(r/n);g=Math.round(g/n);b=Math.round(b/n);let dark=Math.min(1,0.88+0.12/n);return "rgb("+Math.round(r*dark)+","+Math.round(g*dark)+","+Math.round(b*dark)+")"}function render(){document.getElementById("mix").style.background=color(counts);document.getElementById("counts").textContent="빨강 "+counts.red+" · 파랑 "+counts.blue+" · 노랑 "+counts.yellow}function add(k){counts[k]++;render();document.getElementById("message").textContent="좋아! 다른 색도 섞어 볼까?"}function resetMix(){counts={red:0,blue:0,yellow:0};render();document.getElementById("message").textContent="처음부터 다시 섞어 보세요!"}function newRound(){let keys=Object.keys(rgb);goal={red:0,blue:0,yellow:0};for(let i=0;i<3;i++)goal[keys[Math.floor(Math.random()*3)]]++;document.getElementById("target").style.background=color(goal);resetMix();document.getElementById("message").textContent="새로운 색깔이 나왔어요. 도전!"}function check(){let a=color(counts),b=color(goal);if(!counts.red&&!counts.blue&&!counts.yellow){document.getElementById("message").textContent="먼저 물감을 골라 주세요!";return}let d=0;for(let i=0;i<3;i++){let x=parseInt(a.match(/\d+/g)[i]),y=parseInt(b.match(/\d+/g)[i]);d+=(x-y)*(x-y)}if(d<1800){score+=10;document.getElementById("message").textContent="🎉 정답! 색깔을 아주 잘 맞췄어요!";document.getElementById("score").textContent=score}else document.getElementById("message").textContent="아깝다! 물감 비율을 바꿔 다시 도전해 봐!"}newRound();</script></body></html>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>조색 마스터 — RYB+W 물감 믹싱 게임</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: #0f1117;
+      color: #f3f4f6;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    canvas {
+      touch-action: none;
+      display: block;
+    }
+    .tube-btn {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .tube-btn:active {
+      transform: scale(0.95);
+    }
+    .tube-active {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px -6px rgba(255, 255, 255, 0.25);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 bg-[#0f1117]">
+  <!-- 로비 화면 -->
+  <main id="lobbyScreen" class="w-full max-w-lg rounded-3xl bg-[#181b24] border border-white/10 p-5 sm:p-7 shadow-2xl animate-pop">
+    <div class="flex items-center justify-between mb-5">
+      <div class="flex items-center gap-2.5">
+        <div class="flex -space-x-1.5">
+          <span class="w-4 h-4 rounded-full bg-[#ff2a2a] ring-2 ring-[#181b24]"></span>
+          <span class="w-4 h-4 rounded-full bg-[#fde047] ring-2 ring-[#181b24]"></span>
+          <span class="w-4 h-4 rounded-full bg-[#2962ff] ring-2 ring-[#181b24]"></span>
+          <span class="w-4 h-4 rounded-full bg-[#f9fafb] ring-2 ring-[#181b24]"></span>
+        </div>
+        <span class="text-xs font-bold uppercase tracking-widest text-indigo-300">RYB+W Studio</span>
+      </div>
+      <span id="lobbyBestBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/10 text-gray-200">최고 기록: -</span>
+    </div>
+
+    <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">조색 마스터</h1>
+    <p class="text-xs sm:text-sm text-gray-400 mt-1.5 leading-relaxed">
+      빨강·노랑·파랑·하양 네 가지 물감을 직접 짜고 나이프로 섞어 목표 색상을 재현하거나, 프리 캔버스에서 자유롭게 색을 만들어보세요.
+    </p>
+
+    <div class="mt-6 space-y-3">
+      <!-- 챌린지 모드 카드 -->
+      <div class="p-4 rounded-2xl bg-[#11141c] border border-indigo-500/30">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white">조색 챌린지</h2>
+            <p class="text-[11px] text-gray-400 mt-0.5">제시된 목표 색상을 만들고 일치율에 도전하세요</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 mb-3">
+          <button type="button" data-lobby-diff="normal" class="lobby-diff-btn py-2 px-2 rounded-xl text-xs font-bold border border-indigo-500 bg-indigo-500/20 text-indigo-200 transition">보통</button>
+          <button type="button" data-lobby-diff="hard" class="lobby-diff-btn py-2 px-2 rounded-xl text-xs font-bold border border-white/10 bg-[#1a1f2c] text-gray-300 hover:border-white/25 transition">어려움</button>
+          <button type="button" data-lobby-diff="chaos" class="lobby-diff-btn py-2 px-2 rounded-xl text-xs font-bold border border-white/10 bg-[#1a1f2c] text-gray-300 hover:border-white/25 transition">극한 랜덤</button>
+        </div>
+        <button id="startChallengeBtn" type="button" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-indigo-600/30 transition">
+          챌린지 시작하기
+        </button>
+      </div>
+
+      <!-- 프리 캔버스 모드 카드 -->
+      <button id="startFreeBtn" type="button" class="w-full p-4 rounded-2xl bg-[#11141c] hover:bg-[#161a24] border border-white/10 hover:border-emerald-400/50 text-left flex items-center justify-between gap-3 transition group">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-white group-hover:text-emerald-300 transition">프리 캔버스</h2>
+          <p class="text-[11px] text-gray-400 mt-0.5">목표 없이 자유롭게 물감을 섞고 작품을 저장하세요</p>
+        </div>
+        <span class="shrink-0 w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-300">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </span>
+      </button>
+
+      <!-- 작품 라이브러리 카드 -->
+      <button id="openLibraryBtn" type="button" class="w-full p-3.5 rounded-2xl bg-[#11141c] hover:bg-[#161a24] border border-white/10 hover:border-amber-400/50 text-left flex items-center justify-between gap-3 transition group">
+        <div class="flex items-center gap-3">
+          <span class="shrink-0 w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          </span>
+          <div>
+            <h2 class="text-sm font-extrabold text-white group-hover:text-amber-300 transition">내 작품 라이브러리</h2>
+            <p class="text-[11px] text-gray-400">프리 캔버스에서 저장한 조색 작품 모아보기</p>
+          </div>
+        </div>
+        <span id="lobbyLibCount" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/10 text-gray-200 shrink-0">0개</span>
+      </button>
+    </div>
+
+    <div class="mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <span class="text-[11px] font-semibold text-gray-400 mr-1">캔버스 배경</span>
+        <button type="button" data-bg-choice="dark" class="bg-choice-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-indigo-500 bg-indigo-500/20 text-indigo-200 transition">검은 배경</button>
+        <button type="button" data-bg-choice="light" class="bg-choice-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-white/10 bg-[#11141c] text-gray-300 hover:border-white/25 transition">하얀 배경</button>
+      </div>
+      <button id="lobbyHelpBtn" type="button" class="text-xs font-semibold text-gray-400 hover:text-white transition">놀이 방법 보기</button>
+    </div>
+  </main>
+
+  <!-- 작품 라이브러리 화면 -->
+  <section id="libraryScreen" class="hidden w-full max-w-2xl rounded-3xl bg-[#181b24] border border-white/10 p-4 sm:p-6 shadow-2xl animate-pop">
+    <header class="flex items-center justify-between gap-2 pb-4 border-b border-white/10">
+      <div class="flex items-center gap-2.5">
+        <button id="libBackLobbyBtn" type="button" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#232734] hover:bg-[#2d3242] border border-white/10 text-gray-200 text-xs font-bold transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>로비</span>
+        </button>
+        <h2 class="text-base sm:text-lg font-extrabold text-white">내 작품 라이브러리</h2>
+        <span id="libTotalBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">0</span>
+      </div>
+      <button id="libGoFreeBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+        + 새 작품 만들기
+      </button>
+    </header>
+
+    <div id="libEmptyState" class="hidden py-12 text-center">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      </div>
+      <p class="text-sm font-bold text-gray-300">아직 저장된 작품이 없습니다</p>
+      <p class="text-xs text-gray-500 mt-1">프리 캔버스에서 나만의 색을 섞고 작품을 저장해 보세요.</p>
+    </div>
+
+    <div id="libGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 max-h-[65vh] overflow-y-auto pr-0.5"></div>
+  </section>
+
+  <!-- 게임 화면 -->
+  <div id="gameScreen" class="hidden w-full max-w-2xl flex flex-col gap-2.5 sm:gap-3">
+    <!-- 상단 헤더 -->
+    <header class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-[#181b24] border border-white/10">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="backLobbyBtn" type="button" title="로비로 돌아가기" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#232734] hover:bg-[#2d3242] border border-white/10 text-gray-200 text-xs font-bold shrink-0 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <span>로비</span>
+        </button>
+        <div class="flex -space-x-1 shrink-0 ml-0.5">
+          <span class="w-3 h-3 rounded-full bg-[#ff2a2a] ring-2 ring-[#181b24]"></span>
+          <span class="w-3 h-3 rounded-full bg-[#fde047] ring-2 ring-[#181b24]"></span>
+          <span class="w-3 h-3 rounded-full bg-[#2962ff] ring-2 ring-[#181b24]"></span>
+        </div>
+        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">조색 마스터</h1>
+        <span id="roundBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-gray-300 shrink-0">R1</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <select id="difficultySelect" aria-label="난이도 선택" class="text-xs font-semibold bg-[#232734] text-gray-200 border border-white/10 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="normal">보통 (다채로운 색)</option>
+          <option value="hard">어려움 (미묘한 색)</option>
+          <option value="chaos">극한 (완전 랜덤)</option>
+        </select>
+        <button id="muteBtn" type="button" aria-label="사운드 켜기/끄기" title="사운드 켜기/끄기" class="p-1.5 rounded-lg bg-[#232734] hover:bg-[#2d3242] border border-white/10 text-gray-300">
+          <svg id="iconSoundOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="iconSoundOff" class="hidden w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+        </button>
+        <button id="helpBtn" type="button" title="놀이 방법" class="w-7 h-7 flex items-center justify-center rounded-lg bg-[#232734] hover:bg-[#2d3242] border border-white/10 text-gray-300 text-xs font-extrabold">
+          ?
+        </button>
+      </div>
+    </header>
+
+    <!-- 목표 색상 카드 (챌린지 모드) -->
+    <section id="targetCard" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-[#181b24] border border-white/10">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="targetSwatch" class="w-16 h-12 sm:w-20 sm:h-14 rounded-xl border-2 border-white/20 shadow-inner shrink-0"></div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] uppercase tracking-wider font-bold text-gray-400">목표 색상</span>
+            <span id="targetCategory" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300"></span>
+          </div>
+          <p id="targetName" class="text-sm sm:text-base font-bold text-white truncate mt-0.5">색상 불러오는 중...</p>
+          <p id="bestScoreText" class="text-[11px] text-gray-400 mt-0.5">최고 기록: -</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-end gap-1 shrink-0">
+        <button id="submitBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-600/30 transition">
+          완성! 판정하기
+        </button>
+        <span class="text-[10px] text-gray-400">돋보기 안쪽 색으로 판정</span>
+      </div>
+    </section>
+
+    <!-- 프리 캔버스 정보 카드 (자유 조색 모드) -->
+    <section id="freeCard" class="hidden flex flex-col gap-2.5 px-3.5 py-3 rounded-2xl bg-[#181b24] border border-white/10">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="freeLiveSwatch" class="w-12 h-12 rounded-xl border-2 border-white/20 bg-[#090b10] shadow-inner shrink-0"></div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] uppercase tracking-wider font-bold text-emerald-300">프리 캔버스</span>
+              <span id="freeHexText" class="text-xs font-mono font-bold text-gray-200">#090B10</span>
+            </div>
+            <p id="freeRgbText" class="text-xs sm:text-sm font-bold text-white truncate mt-0.5">자유롭게 그리고 섞어보세요</p>
+          </div>
+        </div>
+        <button id="toggleLensBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#232734] hover:bg-[#2d3242] border border-white/10 text-[11px] font-bold text-gray-200 shrink-0 transition">
+          돋보기 숨기기
+        </button>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1.5">
+        <button id="copyHexBtn" type="button" class="py-2 px-2 rounded-xl bg-[#232734] hover:bg-[#2d3242] border border-white/10 text-gray-200 font-bold text-xs transition">
+          HEX 복사
+        </button>
+        <button id="savePngBtn" type="button" class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+          PNG 저장
+        </button>
+        <button id="saveLibraryBtn" type="button" class="py-2 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 transition">
+          작품 저장
+        </button>
+        <button id="freeOpenLibBtn" type="button" class="py-2 px-2 rounded-xl bg-[#232734] hover:bg-[#2d3242] border border-white/10 text-amber-300 font-bold text-xs transition">
+          라이브러리
+        </button>
+      </div>
+    </section>
+
+    <!-- 메인 팔레트 캔버스 영역 -->
+    <section class="relative w-full rounded-2xl overflow-hidden border border-white/15 bg-[#090b10] shadow-2xl">
+      <div id="canvasWrapper" class="relative w-full aspect-[4/3] sm:aspect-[16/10] max-h-[58vh]">
+        <canvas id="paletteCanvas" class="w-full h-full cursor-crosshair"></canvas>
+
+        <!-- 팔레트 위 미니 컨트롤 -->
+        <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 z-10">
+          <button id="undoBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/65 hover:bg-black/85 backdrop-blur border border-white/15 text-xs font-semibold text-gray-200 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+            <span>되돌리기</span>
+          </button>
+          <button id="clearBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/65 hover:bg-black/85 backdrop-blur border border-white/15 text-xs font-semibold text-gray-200 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            <span>비우기</span>
+          </button>
+          <button id="toggleBgBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-black/65 hover:bg-black/85 backdrop-blur border border-white/15 text-xs font-semibold text-gray-200 transition">
+            하얀 배경
+          </button>
+        </div>
+
+        <!-- 현재 돋보기 미리보기 칩 -->
+        <div class="absolute top-2.5 right-2.5 flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-black/65 backdrop-blur border border-white/15 z-10 pointer-events-none">
+          <div id="lensPreviewSwatch" class="w-5 h-5 rounded-md border border-white/30 bg-black"></div>
+          <div class="text-[11px] leading-tight">
+            <div class="text-gray-400 font-medium">렌즈 색</div>
+            <div id="lensStatusText" class="text-gray-200 font-semibold">물감 없음</div>
+          </div>
+        </div>
+
+        <!-- 토스트 알림 -->
+        <div id="toastMsg" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-black/80 border border-white/20 text-xs font-semibold text-white z-20 pointer-events-none"></div>
+      </div>
+    </section>
+
+    <!-- 하단 도구 & RGB 3색 튜브 -->
+    <section class="p-2.5 sm:p-3 rounded-2xl bg-[#181b24] border border-white/10 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-gray-400">도구 선택 <span class="hidden sm:inline text-gray-500">(튜브 드래그 또는 선택 후 칠하기)</span></span>
+        <div class="flex items-center gap-3">
+          <div id="brushSizeControl" class="hidden flex items-center gap-1.5">
+            <span class="text-[11px] text-emerald-300 font-semibold">브러쉬 두께</span>
+            <input id="brushSizeSlider" type="range" min="4" max="32" value="11" class="w-16 sm:w-20 accent-emerald-500 cursor-pointer" />
+            <span id="brushSizeVal" class="text-[11px] font-mono text-gray-300 w-7">11px</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] text-gray-400">짜기 강도</span>
+            <input id="flowSlider" type="range" min="15" max="100" value="55" class="w-16 sm:w-20 accent-indigo-500 cursor-pointer" />
+          </div>
+        </div>
+      </div>
+
+      <div id="toolsGrid" class="grid grid-cols-5 gap-1.5 sm:gap-2">
+        <!-- R 튜브 -->
+        <button id="toolR" data-tool="R" type="button" draggable="false" class="tube-btn flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-[#222633] border-2 border-[#ff3b3b]/40 hover:border-[#ff3b3b]">
+          <div class="w-8 h-5 rounded-full bg-gradient-to-r from-[#b80000] via-[#ff2a2a] to-[#ff6b6b] shadow-md shadow-red-600/30 border border-white/20"></div>
+          <span class="text-xs font-extrabold text-red-400">R 빨강</span>
+        </button>
+
+        <!-- Y 노랑 튜브 -->
+        <button id="toolY" data-tool="Y" type="button" draggable="false" class="tube-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1.5 sm:px-2 rounded-xl bg-[#222633] border-2 border-[#facc15]/40 hover:border-[#facc15]">
+          <div class="w-8 h-5 rounded-full bg-gradient-to-r from-[#ca8a04] via-[#facc15] to-[#fef08a] shadow-md shadow-yellow-500/30 border border-white/20"></div>
+          <span class="text-[11px] sm:text-xs font-extrabold text-yellow-300">Y 노랑</span>
+        </button>
+
+        <!-- B 튜브 -->
+        <button id="toolB" data-tool="B" type="button" draggable="false" class="tube-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1.5 sm:px-2 rounded-xl bg-[#222633] border-2 border-[#3b7bff]/40 hover:border-[#3b7bff]">
+          <div class="w-8 h-5 rounded-full bg-gradient-to-r from-[#0033b8] via-[#2962ff] to-[#7aa2ff] shadow-md shadow-blue-600/30 border border-white/20"></div>
+          <span class="text-[11px] sm:text-xs font-extrabold text-blue-400">B 파랑</span>
+        </button>
+
+        <!-- W 하양 튜브 -->
+        <button id="toolW" data-tool="W" type="button" draggable="false" class="tube-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1.5 sm:px-2 rounded-xl bg-[#222633] border-2 border-white/30 hover:border-white">
+          <div class="w-8 h-5 rounded-full bg-gradient-to-r from-[#d1d5db] via-[#f9fafb] to-[#ffffff] shadow-md shadow-white/20 border border-white/40"></div>
+          <span class="text-[11px] sm:text-xs font-extrabold text-gray-100">W 하양</span>
+        </button>
+
+        <!-- K 검정 튜브 (프리 캔버스 전용) -->
+        <button id="toolK" data-tool="K" type="button" draggable="false" class="hidden tube-btn flex flex-col items-center justify-center gap-1 py-2.5 px-1.5 sm:px-2 rounded-xl bg-[#222633] border-2 border-gray-500/50 hover:border-gray-300">
+          <div class="w-8 h-5 rounded-full bg-gradient-to-r from-[#09090b] via-[#1f2937] to-[#374151] shadow-md shadow-black/50 border border-white/20"></div>
+          <span class="text-[11px] sm:text-xs font-extrabold text-gray-300">K 검정</span>
+        </button>
+
+        <!-- 팔레트 나이프 -->
+        <button id="toolKnife" data-tool="KNIFE" type="button" class="tube-btn flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-[#222633] border-2 border-white/15 hover:border-amber-400">
+          <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 4.5 5 5-8.5 8.5-5-5z"/><path d="m6 13-3.5 3.5a1.5 1.5 0 0 0 2.1 2.1L8.1 15"/></svg>
+          <span class="text-xs font-extrabold text-amber-300">나이프 섞기</span>
+        </button>
+      </div>
+      <p class="text-[11px] text-gray-400 text-center">
+        팁: <strong class="text-gray-300">우클릭 드래그</strong>(또는 Shift+드래그)로 언제든 나이프 섞기 · <strong class="text-gray-300">방향키</strong>로 돋보기 이동
+      </p>
+    </section>
+  </div>
+
+  <!-- 결과 모달 -->
+  <div id="resultModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-[#181b24] border border-white/15 p-5 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <span id="resultGrade" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300">결과</span>
+        <button id="closeResultBtn" type="button" class="text-gray-400 hover:text-white text-sm font-bold px-2 py-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+
+      <div class="text-center mb-4">
+        <div class="text-xs text-gray-400 font-semibold">색상 일치율</div>
+        <div id="resultScore" class="text-4xl sm:text-5xl font-black tracking-tight text-white mt-1">0.0%</div>
+        <p id="resultComment" class="text-xs sm:text-sm text-gray-300 mt-1.5"></p>
+      </div>
+
+      <!-- 목표 vs 내 색 비교 -->
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div class="flex flex-col items-center p-2.5 rounded-xl bg-[#11141c] border border-white/10">
+          <div id="modalTargetSwatch" class="w-full h-16 rounded-lg border border-white/20 mb-2"></div>
+          <span class="text-xs font-bold text-gray-300">목표 색</span>
+          <span id="modalTargetRgb" class="text-[11px] font-mono text-gray-400 mt-0.5">RGB(0,0,0)</span>
+        </div>
+        <div class="flex flex-col items-center p-2.5 rounded-xl bg-[#11141c] border border-white/10">
+          <div id="modalUserSwatch" class="w-full h-16 rounded-lg border border-white/20 mb-2"></div>
+          <span class="text-xs font-bold text-gray-300">내 조색</span>
+          <span id="modalUserRgb" class="text-[11px] font-mono text-gray-400 mt-0.5">RGB(0,0,0)</span>
+        </div>
+      </div>
+
+      <!-- 세부 피드백 -->
+      <div class="p-3 rounded-xl bg-[#11141c] border border-white/10 text-xs space-y-1.5 mb-4">
+        <div class="flex justify-between">
+          <span class="text-gray-400">색상 정확도</span>
+          <span id="detailColorAcc" class="font-bold text-gray-200">-</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-400">얼룩 감점 (섞임 정도)</span>
+          <span id="detailStreakPenalty" class="font-bold text-amber-300">-</span>
+        </div>
+        <div id="detailRgbAdvice" class="pt-1.5 border-t border-white/10 text-indigo-300 font-medium"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="retrySameBtn" type="button" class="py-2.5 px-3 rounded-xl bg-[#252a38] hover:bg-[#303647] text-gray-200 font-bold text-xs sm:text-sm transition">
+          같은 색 다시 도전
+        </button>
+        <button id="nextRoundBtn" type="button" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-600/30 transition">
+          다음 목표 색 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 작품 저장 모달 -->
+  <div id="saveArtworkModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl bg-[#181b24] border border-white/15 p-5 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-white">라이브러리에 작품 저장</h3>
+        <button id="closeSaveModalBtn" type="button" class="text-gray-400 hover:text-white p-1">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-white/15 bg-[#090b10] mb-3">
+        <img id="savePreviewImg" alt="작품 미리보기" class="w-full h-36 object-cover" />
+      </div>
+      <label for="artworkTitleInput" class="block text-xs font-semibold text-gray-300 mb-1.5">작품 제목</label>
+      <input id="artworkTitleInput" type="text" maxlength="32" placeholder="나만의 조색 작품" class="w-full px-3 py-2 rounded-xl bg-[#11141c] border border-white/15 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400 mb-4" />
+      <div class="grid grid-cols-2 gap-2">
+        <button id="cancelSaveBtn" type="button" class="py-2.5 rounded-xl bg-[#252a38] hover:bg-[#303647] text-gray-200 font-bold text-xs">취소</button>
+        <button id="confirmSaveBtn" type="button" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-extrabold text-xs">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 작품 상세 보기 모달 -->
+  <div id="artworkDetailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-[#181b24] border border-white/15 p-5 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <div class="min-w-0">
+          <h3 id="detailTitle" class="text-base font-extrabold text-white truncate">작품 제목</h3>
+          <p id="detailDate" class="text-[11px] text-gray-400"></p>
+        </div>
+        <button id="closeDetailBtn" type="button" class="text-gray-400 hover:text-white p-1 shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-white/15 bg-[#090b10] mb-3">
+        <img id="detailImg" alt="저장된 작품" class="w-full h-56 object-contain bg-[#090b10]" />
+      </div>
+      <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#11141c] border border-white/10 mb-4">
+        <div class="flex items-center gap-2.5">
+          <div id="detailSwatch" class="w-8 h-8 rounded-lg border border-white/20"></div>
+          <div>
+            <div id="detailHex" class="text-xs font-mono font-bold text-white">#000000</div>
+            <div id="detailRgb" class="text-[11px] font-mono text-gray-400">RGB(0,0,0)</div>
+          </div>
+        </div>
+        <button id="detailDownloadBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">PNG 다운로드</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 도움말 모달 -->
+  <div id="helpModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-[#181b24] border border-white/15 p-5 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-extrabold text-white">조색 마스터 놀이 방법</h2>
+        <button id="closeHelpBtn" type="button" class="text-gray-400 hover:text-white text-sm font-bold px-2 py-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <ul class="text-xs sm:text-sm text-gray-300 space-y-2.5 leading-relaxed">
+        <li><strong class="text-indigo-300">01. 4색 팔레트:</strong> <strong>R(빨강), Y(노랑), B(파랑), W(하양)</strong> 4가지 물감만 사용해서 목표 색상을 만들어내는 게임입니다.</li>
+        <li><strong class="text-indigo-300">02. 물감(RYB) 혼합:</strong> 노랑 + 파랑 = 초록, 빨강 + 노랑 = 주황, 빨강 + 파랑 = 보라가 됩니다. 하양을 섞으면 밝아지고 파스텔 톤이 됩니다.</li>
+        <li><strong class="text-indigo-300">03. 어두운 톤:</strong> 빨강·노랑·파랑 세 색을 조금씩 함께 섞으면 짙은 브라운/다크 톤이 만들어집니다.</li>
+        <li><strong class="text-indigo-300">04. 돋보기 판정:</strong> 원형 돋보기를 가장 고르게 섞인 위치로 옮긴 뒤 <strong>완성! 판정하기</strong>를 누르세요. 렌즈 안에 얼룩이 남아 있으면 점수가 깎입니다.</li>
+      </ul>
+      <button id="confirmHelpBtn" type="button" class="mt-4 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">
+        알겠어요, 시작하기!
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // --- 오디오 (Web Audio API) ---
+      let audioCtx = null;
+      let isMuted = false;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, duration, type = 'sine', vol = 0.06) {
+        if (isMuted || !audioCtx) return;
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      let lastBrushSound = 0;
+      function playBrushSound(isKnife) {
+        const now = performance.now();
+        if (now - lastBrushSound < 70) return;
+        lastBrushSound = now;
+        if (isKnife) {
+          playTone(210 + Math.random() * 60, 0.05, 'triangle', 0.025);
+        } else {
+          playTone(320 + Math.random() * 90, 0.04, 'sine', 0.02);
+        }
+      }
+
+      // --- 다양한 & 까다로운 목표 색상 풀 ---
+      const CURATED_COLORS = {
+        normal: [
+          { name: '선명한 레몬 옐로우', cat: '원색 혼합', r: 248, g: 224, b: 36 },
+          { name: '청량한 민트 그린', cat: '파스텔', r: 102, g: 235, b: 185 },
+          { name: '코랄 피치', cat: '웜톤', r: 250, g: 130, b: 112 },
+          { name: '라벤더 퍼플', cat: '파스텔', r: 178, g: 145, b: 242 },
+          { name: '딥 스카이 블루', cat: '쿨톤', r: 42, g: 168, b: 245 },
+          { name: '네온 마젠타', cat: '비비드', r: 235, g: 45, b: 175 },
+          { name: '따뜻한 탠저린', cat: '웜톤', r: 248, g: 140, b: 30 },
+          { name: '아쿠아 시안', cat: '쿨톤', r: 35, g: 228, b: 230 },
+          { name: '소프트 핑크', cat: '파스텔', r: 248, g: 168, b: 196 },
+          { name: '라임 그린', cat: '비비드', r: 158, g: 235, b: 48 }
+        ],
+        hard: [
+          { name: '빈티지 테라코타', cat: '어스톤', r: 192, g: 92, b: 68 },
+          { name: '더스티 로즈', cat: '뮤트톤', r: 186, g: 116, b: 128 },
+          { name: '세이지 그린', cat: '뮤트톤', r: 132, g: 165, b: 130 },
+          { name: '머스타드 골드', cat: '딥웜톤', r: 210, g: 162, b: 44 },
+          { name: '모브 바이올렛', cat: '뮤트톤', r: 145, g: 108, b: 152 },
+          { name: '미드나잇 틸', cat: '딥쿨톤', r: 28, g: 98, b: 112 },
+          { name: '로스티드 모카', cat: '브라운', r: 118, g: 76, b: 54 },
+          { name: '인디고 네이비', cat: '다크톤', r: 46, g: 58, b: 128 },
+          { name: '올리브 카키', cat: '어스톤', r: 112, g: 122, b: 62 },
+          { name: '버건디 와인', cat: '다크톤', r: 134, g: 32, b: 58 },
+          { name: '웜 샌드 베이지', cat: '뉴트럴', r: 214, g: 190, b: 158 },
+          { name: '슬레이트 블루', cat: '뮤트톤', r: 96, g: 120, b: 156 }
+        ]
+      };
+
+      // --- 내부 시뮬레이션 그리드 (해상도 240 x 160) ---
+      const SIM_W = 240;
+      const SIM_H = 160;
+      const GRID_LEN = SIM_W * SIM_H;
+
+      // 각 픽셀의 RYB+W 비율 (0..1) 및 물감 두께/밀도 alpha (0..1)
+      let gridR = new Float32Array(GRID_LEN);
+      let gridY = new Float32Array(GRID_LEN);
+      let gridB = new Float32Array(GRID_LEN);
+      let gridW = new Float32Array(GRID_LEN);
+      let gridK = new Float32Array(GRID_LEN);
+      let gridA = new Float32Array(GRID_LEN);
+
+      const undoStack = [];
+      const MAX_UNDO = 15;
+
+      // 오프스크린 캔버스 (렌더링용)
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = SIM_W;
+      offCanvas.height = SIM_H;
+      const offCtx = offCanvas.getContext('2d');
+      const offImg = offCtx.createImageData(SIM_W, SIM_H);
+
+      // 메인 캔버스
+      const canvas = document.getElementById('paletteCanvas');
+      const ctx = canvas.getContext('2d');
+      const wrapper = document.getElementById('canvasWrapper');
+
+      // 상태
+      let gameMode = 'challenge'; // 'challenge' | 'free'
+      let canvasBg = 'dark'; // 'dark' | 'light'
+      let activeTool = 'R'; // 'R' | 'Y' | 'B' | 'W' | 'KNIFE'
+      let roundNum = 1;
+      let difficulty = 'normal';
+      let targetColor = { name: '', cat: '', r: 255, g: 200, b: 0 };
+      let bestScore = 0;
+      let scoreAnimRaf = null;
+
+      // 돋보기 상태 (시뮬레이션 좌표계 기준)
+      let showLens = true;
+      const lens = {
+        x: SIM_W * 0.5,
+        y: SIM_H * 0.5,
+        r: 22
+      };
+
+      // 입력 상태
+      let pointerMode = null; // 'paint' | 'knife' | 'lens'
+      let lastSimPt = null;
+      let lensDragOffset = { x: 0, y: 0 };
+      let needsRender = true;
+
+      // DOM 요소
+      const lobbyScreen = document.getElementById('lobbyScreen');
+      const libraryScreen = document.getElementById('libraryScreen');
+      const gameScreen = document.getElementById('gameScreen');
+      const lobbyBestBadge = document.getElementById('lobbyBestBadge');
+      const lobbyLibCount = document.getElementById('lobbyLibCount');
+      const libTotalBadge = document.getElementById('libTotalBadge');
+      const libEmptyState = document.getElementById('libEmptyState');
+      const libGrid = document.getElementById('libGrid');
+      const targetCard = document.getElementById('targetCard');
+      const freeCard = document.getElementById('freeCard');
+      const freeLiveSwatch = document.getElementById('freeLiveSwatch');
+      const freeHexText = document.getElementById('freeHexText');
+      const freeRgbText = document.getElementById('freeRgbText');
+      const targetSwatch = document.getElementById('targetSwatch');
+      const targetNameEl = document.getElementById('targetName');
+      const targetCatEl = document.getElementById('targetCategory');
+      const bestScoreText = document.getElementById('bestScoreText');
+      const roundBadge = document.getElementById('roundBadge');
+      const difficultySelect = document.getElementById('difficultySelect');
+      const flowSlider = document.getElementById('flowSlider');
+      const brushSizeControl = document.getElementById('brushSizeControl');
+      const brushSizeSlider = document.getElementById('brushSizeSlider');
+      const brushSizeVal = document.getElementById('brushSizeVal');
+      const toolsGrid = document.getElementById('toolsGrid');
+      const toggleLensBtn = document.getElementById('toggleLensBtn');
+      const toggleBgBtn = document.getElementById('toggleBgBtn');
+      const lensPreviewSwatch = document.getElementById('lensPreviewSwatch');
+      const lensStatusText = document.getElementById('lensStatusText');
+      const toastMsg = document.getElementById('toastMsg');
+
+      const toolButtons = {
+        R: document.getElementById('toolR'),
+        Y: document.getElementById('toolY'),
+        B: document.getElementById('toolB'),
+        W: document.getElementById('toolW'),
+        K: document.getElementById('toolK'),
+        KNIFE: document.getElementById('toolKnife')
+      };
+
+      // --- 유틸 ---
+      function loadBestScore() {
+        try {
+          const saved = localStorage.getItem('rgb_palette_master_best');
+          bestScore = saved ? parseFloat(saved) || 0 : 0;
+        } catch (e) {
+          bestScore = 0;
+        }
+        updateBestScoreUI();
+      }
+
+      function saveBestScore(score) {
+        if (score > bestScore) {
+          bestScore = score;
+          try {
+            localStorage.setItem('rgb_palette_master_best', bestScore.toFixed(1));
+          } catch (e) {}
+          updateBestScoreUI();
+        }
+      }
+
+      function updateBestScoreUI() {
+        const text = bestScore > 0 ? 최고 기록: ${bestScore.toFixed(1)}% : '최고 기록: -';
+        bestScoreText.textContent = text;
+        lobbyBestBadge.textContent = text;
+      }
+
+      let toastTimer = null;
+      function showToast(text) {
+        toastMsg.textContent = text;
+        toastMsg.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastMsg.classList.add('hidden');
+        }, 1800);
+      }
+
+      function pushUndo() {
+        if (undoStack.length >= MAX_UNDO) undoStack.shift();
+        undoStack.push({
+          r: new Float32Array(gridR),
+          y: new Float32Array(gridY),
+          b: new Float32Array(gridB),
+          w: new Float32Array(gridW),
+          k: new Float32Array(gridK),
+          a: new Float32Array(gridA)
+        });
+      }
+
+      function popUndo() {
+        if (undoStack.length === 0) {
+          showToast('되돌릴 작업이 없습니다');
+          return;
+        }
+        const snap = undoStack.pop();
+        gridR = snap.r;
+        gridY = snap.y;
+        gridB = snap.b;
+        gridW = snap.w;
+        gridK = snap.k;
+        gridA = snap.a;
+        needsRender = true;
+        updateLensPreview();
+        playTone(280, 0.08, 'sine', 0.04);
+      }
+
+      function clearPalette(saveUndo = true) {
+        if (saveUndo) pushUndo();
+        gridR.fill(0);
+        gridY.fill(0);
+        gridB.fill(0);
+        gridW.fill(0);
+        gridK.fill(0);
+        gridA.fill(0);
+        needsRender = true;
+        updateLensPreview();
+      }
+
+      function getBgRgb() {
+        return canvasBg === 'light' ? [248, 250, 252] : [14, 17, 24];
+      }
+
+      // RYB+W+K -> RGB 변환
+      function rybwToRgb(cR, cY, cB, cW, cK = 0) {
+        const total = cR + cY + cB + cW + cK;
+        if (total <= 0.0001) return getBgRgb();
+        const pMax = Math.max(cR, cY, cB);
+        let baseR = 255, baseG = 255, baseB = 255;
+        if (pMax > 0.0001) {
+          const r = cR / pMax;
+          const y = cY / pMax;
+          const b = cB / pMax;
+          const r0 = 1 - r, y0 = 1 - y, b0 = 1 - b;
+          const w000 = r0 * y0 * b0;
+          const w100 = r  * y0 * b0;
+          const w010 = r0 * y  * b0;
+          const w001 = r0 * y0 * b;
+          const w110 = r  * y  * b0;
+          const w011 = r0 * y  * b;
+          const w101 = r  * y0 * b;
+          const w111 = r  * y  * b;
+          baseR = w000*255 + w100*245 + w010*255 + w001*28  + w110*255 + w011*24  + w101*148 + w111*52;
+          baseG = w000*255 + w100*32  + w010*232 + w001*82  + w110*128 + w011*178 + w101*38  + w111*40;
+          baseB = w000*255 + w100*38  + w010*20  + w001*238 + w110*12  + w011*72  + w101*182 + w111*34;
+        }
+        const nonBlack = cR + cY + cB + cW;
+        if (nonBlack > 0.0001) {
+          const whiteRatio = cW / nonBlack;
+          baseR = baseR * (1 - whiteRatio) + 255 * whiteRatio;
+          baseG = baseG * (1 - whiteRatio) + 255 * whiteRatio;
+          baseB = baseB * (1 - whiteRatio) + 255 * whiteRatio;
+        }
+        const blackRatio = cK / total;
+        const outR = baseR * (1 - blackRatio) + 12 * blackRatio;
+        const outG = baseG * (1 - blackRatio) + 12 * blackRatio;
+        const outB = baseB * (1 - blackRatio) + 16 * blackRatio;
+        return [outR, outG, outB];
+      }
+
+      function pickNewTarget() {
+        if (difficulty === 'chaos') {
+          const r = Math.floor(20 + Math.random() * 225);
+          const g = Math.floor(20 + Math.random() * 225);
+          const b = Math.floor(20 + Math.random() * 225);
+          targetColor = {
+            name: 미지의 색 #${Math.floor(100 + Math.random() * 900)},
+            cat: '극한 랜덤',
+            r, g, b
+          };
+        } else {
+          const pool = CURATED_COLORS[difficulty] || CURATED_COLORS.normal;
+          const idx = Math.floor(Math.random() * pool.length);
+          const base = pool[idx];
+          const jitter = () => Math.floor((Math.random() - 0.5) * 26);
+          const clamp = (v) => Math.max(10, Math.min(248, v));
+          targetColor = {
+            name: base.name,
+            cat: base.cat,
+            r: clamp(base.r + jitter()),
+            g: clamp(base.g + jitter()),
+            b: clamp(base.b + jitter())
+          };
+        }
+        targetSwatch.style.backgroundColor = rgb(${targetColor.r}, ${targetColor.g}, ${targetColor.b});
+        targetNameEl.textContent = targetColor.name;
+        targetCatEl.textContent = targetColor.cat;
+        roundBadge.textContent = R${roundNum};
+      }
+
+      function selectTool(tool) {
+        activeTool = tool;
+        Object.entries(toolButtons).forEach(([key, btn]) => {
+          if (key === tool) {
+            btn.classList.add('tube-active', 'ring-2', 'ring-white');
+          } else {
+            btn.classList.remove('tube-active', 'ring-2', 'ring-white');
+          }
+        });
+        canvas.style.cursor = tool === 'KNIFE' ? 'grab' : 'crosshair';
+      }
+
+      // --- 물감 짜기 & 나이프 섞기 시뮬레이션 ---
+      function depositPaint(cx, cy, channel) {
+        const radius = gameMode === 'free' ? parseInt(brushSizeSlider.value, 10) : 11;
+        const strength = (parseInt(flowSlider.value, 10) / 100) * 0.42;
+        const minX = Math.max(0, Math.floor(cx - radius));
+        const maxX = Math.min(SIM_W - 1, Math.ceil(cx + radius));
+        const minY = Math.max(0, Math.floor(cy - radius));
+        const maxY = Math.min(SIM_H - 1, Math.ceil(cy + radius));
+
+        const tR = channel === 'R' ? 1 : 0;
+        const tY = channel === 'Y' ? 1 : 0;
+        const tB = channel === 'B' ? 1 : 0;
+        const tW = channel === 'W' ? 1 : 0;
+        const tK = channel === 'K' ? 1 : 0;
+
+        for (let y = minY; y <= maxY; y++) {
+          for (let x = minX; x <= maxX; x++) {
+            const dx = x - cx;
+            const dy = y - cy;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist > radius) continue;
+
+            const falloff = Math.pow(1 - dist / radius, 1.35);
+            const idx = y * SIM_W + x;
+            const prevA = gridA[idx];
+            const addA = strength * falloff;
+
+            if (prevA <= 0.005) {
+              gridR[idx] = tR;
+              gridY[idx] = tY;
+              gridB[idx] = tB;
+              gridW[idx] = tW;
+              gridK[idx] = tK;
+            } else {
+              const mix = addA / (prevA + addA);
+              gridR[idx] = gridR[idx] * (1 - mix) + tR * mix;
+              gridY[idx] = gridY[idx] * (1 - mix) + tY * mix;
+              gridB[idx] = gridB[idx] * (1 - mix) + tB * mix;
+              gridW[idx] = gridW[idx] * (1 - mix) + tW * mix;
+              gridK[idx] = gridK[idx] * (1 - mix) + tK * mix;
+            }
+            gridA[idx] = Math.min(1, prevA + addA * 1.4);
+          }
+        }
+        needsRender = true;
+      }
+
+      function smearKnife(x0, y0, x1, y1) {
+        const dx = x1 - x0;
+        const dy = y1 - y0;
+        const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 2.5));
+        const radius = gameMode === 'free' ? Math.max(6, Math.round(parseInt(brushSizeSlider.value, 10) * 1.3)) : 15;
+
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const cx = x0 + dx * t;
+          const cy = y0 + dy * t;
+
+          const minX = Math.max(1, Math.floor(cx - radius));
+          const maxX = Math.min(SIM_W - 2, Math.ceil(cx + radius));
+          const minY = Math.max(1, Math.floor(cy - radius));
+          const maxY = Math.min(SIM_H - 2, Math.ceil(cy + radius));
+
+          let sumR = 0, sumY = 0, sumB = 0, sumW = 0, sumK = 0, sumA = 0, weightSum = 0;
+          for (let y = minY; y <= maxY; y++) {
+            for (let x = minX; x <= maxX; x++) {
+              const dist = Math.hypot(x - cx, y - cy);
+              if (dist > radius) continue;
+              const w = 1 - dist / radius;
+              const idx = y * SIM_W + x;
+              const pWeight = w * gridA[idx];
+              if (pWeight > 0) {
+                sumR += gridR[idx] * pWeight;
+                sumY += gridY[idx] * pWeight;
+                sumB += gridB[idx] * pWeight;
+                sumW += gridW[idx] * pWeight;
+                sumK += gridK[idx] * pWeight;
+                weightSum += pWeight;
+              }
+              sumA += gridA[idx] * w;
+            }
+          }
+
+          if (weightSum <= 0.0001) continue;
+          const avgR = sumR / weightSum;
+          const avgY = sumY / weightSum;
+          const avgB = sumB / weightSum;
+          const avgW = sumW / weightSum;
+          const avgK = sumK / weightSum;
+
+          for (let y = minY; y <= maxY; y++) {
+            for (let x = minX; x <= maxX; x++) {
+              const dist = Math.hypot(x - cx, y - cy);
+              if (dist > radius) continue;
+              const w = Math.pow(1 - dist / radius, 1.15) * 0.58;
+              const idx = y * SIM_W + x;
+
+              if (gridA[idx] <= 0.01) {
+                gridR[idx] = avgR;
+                gridY[idx] = avgY;
+                gridB[idx] = avgB;
+                gridW[idx] = avgW;
+                gridK[idx] = avgK;
+              } else {
+                gridR[idx] = gridR[idx] * (1 - w) + avgR * w;
+                gridY[idx] = gridY[idx] * (1 - w) + avgY * w;
+                gridB[idx] = gridB[idx] * (1 - w) + avgB * w;
+                gridW[idx] = gridW[idx] * (1 - w) + avgW * w;
+                gridK[idx] = gridK[idx] * (1 - w) + avgK * w;
+              }
+
+              if (sumA > 0.35) {
+                gridA[idx] = Math.min(1, gridA[idx] * (1 - w * 0.45) + Math.min(1, sumA / 16) * (w * 0.45));
+              }
+            }
+          }
+        }
+        needsRender = true;
+      }
+
+      // --- 돋보기 영역 샘플링 ---
+      function sampleLens() {
+        const r = lens.r - 3;
+        const minX = Math.max(0, Math.floor(lens.x - r));
+        const maxX = Math.min(SIM_W - 1, Math.ceil(lens.x + r));
+        const minY = Math.max(0, Math.floor(lens.y - r));
+        const maxY = Math.min(SIM_H - 1, Math.ceil(lens.y + r));
+
+        let sumR = 0, sumG = 0, sumB = 0;
+        let paintedCount = 0;
+        let totalCount = 0;
+        const samples = [];
+
+        for (let y = minY; y <= maxY; y++) {
+          for (let x = minX; x <= maxX; x++) {
+            if ((x - lens.x) ** 2 + (y - lens.y) ** 2 > r * r) continue;
+            totalCount++;
+            const idx = y * SIM_W + x;
+            if (gridA[idx] > 0.08) {
+              paintedCount++;
+              const [pr, pg, pb] = rybwToRgb(gridR[idx], gridY[idx], gridB[idx], gridW[idx], gridK[idx]);
+              sumR += pr;
+              sumG += pg;
+              sumB += pb;
+              samples.push(pr, pg, pb);
+            }
+          }
+        }
+
+        const coverage = totalCount > 0 ? paintedCount / totalCount : 0;
+        if (paintedCount === 0 || coverage < 0.25) {
+          return { hasPaint: false, coverage, r: 0, g: 0, b: 0, streakStd: 0 };
+        }
+
+        const meanR = sumR / paintedCount;
+        const meanG = sumG / paintedCount;
+        const meanB = sumB / paintedCount;
+
+        let varSum = 0;
+        for (let i = 0; i < samples.length; i += 3) {
+          const dr = samples[i] - meanR;
+          const dg = samples[i + 1] - meanG;
+          const db = samples[i + 2] - meanB;
+          varSum += (dr * dr + dg * dg + db * db) / 3;
+        }
+        const streakStd = Math.sqrt(varSum / paintedCount);
+
+        return {
+          hasPaint: true,
+          coverage,
+          r: Math.round(meanR),
+          g: Math.round(meanG),
+          b: Math.round(meanB),
+          streakStd
+        };
+      }
+
+      function rgbToHex(r, g, b) {
+        return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+      }
+
+      function updateLensPreview() {
+        const res = sampleLens();
+        if (!res.hasPaint) {
+          lensPreviewSwatch.style.backgroundColor = '#090b10';
+          lensStatusText.textContent = '물감 부족';
+          lensStatusText.className = 'text-gray-400 font-semibold';
+          freeLiveSwatch.style.backgroundColor = '#090b10';
+          freeHexText.textContent = '#090B10';
+          freeRgbText.textContent = '돋보기를 물감 위로 옮겨보세요';
+        } else {
+          const rgbStr = RGB(${res.r}, ${res.g}, ${res.b});
+          const hexStr = rgbToHex(res.r, res.g, res.b);
+          lensPreviewSwatch.style.backgroundColor = rgb(${res.r}, ${res.g}, ${res.b});
+          freeLiveSwatch.style.backgroundColor = rgb(${res.r}, ${res.g}, ${res.b});
+          freeHexText.textContent = hexStr;
+          freeRgbText.textContent = rgbStr;
+          if (res.streakStd > 22) {
+            lensStatusText.textContent = '얼룩 있음 (더 섞기)';
+            lensStatusText.className = 'text-amber-300 font-semibold';
+          } else {
+            lensStatusText.textContent = RGB(${res.r},${res.g},${res.b});
+            lensStatusText.className = 'text-emerald-300 font-semibold';
+          }
+        }
+      }
+
+      // --- 캔버스 리사이즈 & 렌더링 ---
+      function resizeCanvas() {
+        const rect = wrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        needsRender = true;
+      }
+
+      function render() {
+        if (needsRender) {
+          needsRender = false;
+          const data = offImg.data;
+          for (let i = 0; i < GRID_LEN; i++) {
+            const p = i * 4;
+            const a = gridA[i];
+            const [bgR, bgG, bgB] = getBgRgb();
+            if (a <= 0.005) {
+              data[p] = bgR;
+              data[p + 1] = bgG;
+              data[p + 2] = bgB;
+              data[p + 3] = 255;
+            } else {
+              const blend = Math.min(1, a * 1.6);
+              const [rr, gg, bb] = rybwToRgb(gridR[i], gridY[i], gridB[i], gridW[i], gridK[i]);
+              data[p] = Math.round(bgR * (1 - blend) + rr * blend);
+              data[p + 1] = Math.round(bgG * (1 - blend) + gg * blend);
+              data[p + 2] = Math.round(bgB * (1 - blend) + bb * blend);
+              data[p + 3] = 255;
+            }
+          }
+          offCtx.putImageData(offImg, 0, 0);
+        }
+
+        const w = wrapper.clientWidth;
+        const h = wrapper.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(offCanvas, 0, 0, w, h);
+
+        ctx.strokeStyle = canvasBg === 'light' ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.03)';
+        ctx.lineWidth = 1;
+        const step = 32;
+        ctx.beginPath();
+        for (let gx = step; gx < w; gx += step) {
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, h);
+        }
+        for (let gy = step; gy < h; gy += step) {
+          ctx.moveTo(0, gy);
+          ctx.lineTo(w, gy);
+        }
+        ctx.stroke();
+
+        if (showLens) {
+        const lx = (lens.x / SIM_W) * w;
+        const ly = (lens.y / SIM_H) * h;
+        const lr = (lens.r / SIM_W) * w;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(lx + lr * 0.72, ly + lr * 0.72);
+        ctx.lineTo(lx + lr * 1.38, ly + lr * 1.38);
+        ctx.strokeStyle = '#9ca3af';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+        ctx.strokeStyle = canvasBg === 'light' ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.6)';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+        ctx.strokeStyle = canvasBg === 'light' ? '#1e293b' : '#f3f4f6';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(lx, ly, 3, 0, Math.PI * 2);
+        ctx.fillStyle = canvasBg === 'light' ? 'rgba(30,41,59,0.5)' : 'rgba(255,255,255,0.5)';
+        ctx.fill();
+        ctx.restore();
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      // --- 좌표 변환 & 포인터 이벤트 ---
+      function clientToSim(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = ((clientX - rect.left) / rect.width) * SIM_W;
+        const y = ((clientY - rect.top) / rect.height) * SIM_H;
+        return {
+          x: Math.max(0, Math.min(SIM_W - 1, x)),
+          y: Math.max(0, Math.min(SIM_H - 1, y))
+        };
+      }
+
+      function isNearLensEdge(pt) {
+        const d = Math.hypot(pt.x - lens.x, pt.y - lens.y);
+        const handleDist = Math.hypot(pt.x - (lens.x + lens.r * 1.05), pt.y - (lens.y + lens.r * 1.05));
+        return (d >= lens.r - 7 && d <= lens.r + 8) || handleDist < 12;
+      }
+
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      canvas.addEventListener('pointerdown', (e) => {
+        initAudio();
+        canvas.setPointerCapture(e.pointerId);
+        const pt = clientToSim(e.clientX, e.clientY);
+
+        if (showLens && isNearLensEdge(pt)) {
+          pointerMode = 'lens';
+          lensDragOffset.x = lens.x - pt.x;
+          lensDragOffset.y = lens.y - pt.y;
+          return;
+        }
+
+        pushUndo();
+        const forceKnife = e.button === 2 || e.shiftKey || activeTool === 'KNIFE';
+        if (forceKnife) {
+          pointerMode = 'knife';
+          lastSimPt = pt;
+          smearKnife(pt.x, pt.y, pt.x, pt.y);
+          playBrushSound(true);
+        } else {
+          pointerMode = 'paint';
+          lastSimPt = pt;
+          depositPaint(pt.x, pt.y, activeTool);
+          playBrushSound(false);
+        }
+        updateLensPreview();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!pointerMode) return;
+        const pt = clientToSim(e.clientX, e.clientY);
+
+        if (pointerMode === 'lens') {
+          lens.x = Math.max(lens.r, Math.min(SIM_W - lens.r, pt.x + lensDragOffset.x));
+          lens.y = Math.max(lens.r, Math.min(SIM_H - lens.r, pt.y + lensDragOffset.y));
+          updateLensPreview();
+          return;
+        }
+
+        if (pointerMode === 'knife') {
+          smearKnife(lastSimPt.x, lastSimPt.y, pt.x, pt.y);
+          lastSimPt = pt;
+          playBrushSound(true);
+          updateLensPreview();
+          return;
+        }
+
+        if (pointerMode === 'paint') {
+          const dist = Math.hypot(pt.x - lastSimPt.x, pt.y - lastSimPt.y);
+          const steps = Math.max(1, Math.ceil(dist / 3));
+          for (let i = 1; i <= steps; i++) {
+            const t = i / steps;
+            depositPaint(
+              lastSimPt.x + (pt.x - lastSimPt.x) * t,
+              lastSimPt.y + (pt.y - lastSimPt.y) * t,
+              activeTool
+            );
+          }
+          lastSimPt = pt;
+          playBrushSound(false);
+          updateLensPreview();
+        }
+      });
+
+      function endPointer() {
+        if (pointerMode) {
+          pointerMode = null;
+          lastSimPt = null;
+        }
+      }
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      ['R', 'Y', 'B', 'W', 'K'].forEach((ch) => {
+        const btn = toolButtons[ch];
+        let draggingFromTube = false;
+
+        btn.addEventListener('pointerdown', () => {
+          initAudio();
+          selectTool(ch);
+          draggingFromTube = true;
+          const freqMap = { R: 330, Y: 440, B: 523, W: 587, K: 220 };
+          playTone(freqMap[ch] || 440, 0.06, 'sine', 0.04);
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!draggingFromTube) return;
+          const rect = canvas.getBoundingClientRect();
+          if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+            const pt = clientToSim(e.clientX, e.clientY);
+            depositPaint(pt.x, pt.y, ch);
+            playBrushSound(false);
+            updateLensPreview();
+          }
+        });
+
+        window.addEventListener('pointerup', () => {
+          draggingFromTube = false;
+        });
+      });
+
+      toolButtons.KNIFE.addEventListener('click', () => {
+        initAudio();
+        selectTool('KNIFE');
+        playTone(260, 0.06, 'triangle', 0.04);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (!document.getElementById('resultModal').classList.contains('hidden')) return;
+        const step = e.shiftKey ? 8 : 3.5;
+        let moved = false;
+        if (e.key === 'ArrowLeft') { lens.x = Math.max(lens.r, lens.x - step); moved = true; }
+        if (e.key === 'ArrowRight') { lens.x = Math.min(SIM_W - lens.r, lens.x + step); moved = true; }
+        if (e.key === 'ArrowUp') { lens.y = Math.max(lens.r, lens.y - step); moved = true; }
+        if (e.key === 'ArrowDown') { lens.y = Math.min(SIM_H - lens.r, lens.y + step); moved = true; }
+        if (moved) {
+          e.preventDefault();
+          updateLensPreview();
+        }
+      });
+
+      // --- 판정 로직 ---
+      const resultModal = document.getElementById('resultModal');
+      const resultGrade = document.getElementById('resultGrade');
+      const resultScore = document.getElementById('resultScore');
+      const resultComment = document.getElementById('resultComment');
+      const modalTargetSwatch = document.getElementById('modalTargetSwatch');
+      const modalUserSwatch = document.getElementById('modalUserSwatch');
+      const modalTargetRgb = document.getElementById('modalTargetRgb');
+      const modalUserRgb = document.getElementById('modalUserRgb');
+      const detailColorAcc = document.getElementById('detailColorAcc');
+      const detailStreakPenalty = document.getElementById('detailStreakPenalty');
+      const detailRgbAdvice = document.getElementById('detailRgbAdvice');
+
+      document.getElementById('submitBtn').addEventListener('click', () => {
+        initAudio();
+        const res = sampleLens();
+        if (!res.hasPaint) {
+          showToast('돋보기 안에 물감을 충분히 짜고 섞어주세요!');
+          playTone(180, 0.12, 'sawtooth', 0.04);
+          return;
+        }
+
+        const dr = res.r - targetColor.r;
+        const dg = res.g - targetColor.g;
+        const db = res.b - targetColor.b;
+        const weightedDist = Math.sqrt(0.30 * dr * dr + 0.59 * dg * dg + 0.11 * db * db);
+        const colorAcc = Math.max(0, 100 * (1 - weightedDist / 255));
+
+        const streakPenalty = Math.min(25, Math.max(0, (res.streakStd - 4) * 0.45));
+        const finalScore = Math.max(0, Math.min(100, colorAcc - streakPenalty));
+
+        saveBestScore(finalScore);
+
+        let grade = '연습 필요';
+        let comment = '조금만 더 미세하게 비율을 맞춰보세요!';
+        if (finalScore >= 97) {
+          grade = 'MASTER · 신의 눈';
+          comment = '완벽에 가깝습니다! 4가지 물감만으로 이걸 만들어내셨네요.';
+        } else if (finalScore >= 92) {
+          grade = 'S등급 · 조색 장인';
+          comment = '아주 훌륭합니다! 거의 똑같은 색감이에요.';
+        } else if (finalScore >= 85) {
+          grade = 'A등급 · 우수';
+          comment = '꽤 비슷합니다. 한 끗만 다듬으면 95%를 넘길 수 있어요!';
+        }
+
+        resultGrade.textContent = '판정 중...';
+        resultScore.textContent = '0.0%';
+        resultComment.textContent = '색상 일치율을 계산하고 있습니다...';
+
+        modalTargetSwatch.style.backgroundColor = rgb(${targetColor.r}, ${targetColor.g}, ${targetColor.b});
+        modalUserSwatch.style.backgroundColor = rgb(${res.r}, ${res.g}, ${res.b});
+        modalTargetRgb.textContent = RGB(${targetColor.r}, ${targetColor.g}, ${targetColor.b});
+        modalUserRgb.textContent = RGB(${res.r}, ${res.g}, ${res.b});
+
+        detailColorAcc.textContent = ${colorAcc.toFixed(1)}%;
+        detailStreakPenalty.textContent = streakPenalty > 0.1 ? -${streakPenalty.toFixed(1)}% (얼룩 있음) : '0.0% (매우 균일함)';
+
+        const diffs = [
+          { ch: 'R(빨강)', d: targetColor.r - res.r },
+          { ch: 'G(초록기/노랑+파랑)', d: targetColor.g - res.g },
+          { ch: 'B(파랑)', d: targetColor.b - res.b }
+        ].sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+
+        const top = diffs[0];
+        if (Math.abs(top.d) < 10) {
+          detailRgbAdvice.textContent = 'TIP: 색상 비율이 목표치에 아주 근접했습니다!';
+        } else if (top.d > 0) {
+          detailRgbAdvice.textContent = TIP: ${top.ch} 성분이 조금 부족합니다 (+${Math.round(top.d)}).;
+        } else {
+          detailRgbAdvice.textContent = TIP: ${top.ch} 성분이 조금 많습니다 (${Math.round(top.d)}).;
+        }
+
+        resultModal.classList.remove('hidden');
+
+        // 0.0%부터 목표 점수까지 부드럽게 올라가는 카운트업 애니메이션
+        if (scoreAnimRaf) cancelAnimationFrame(scoreAnimRaf);
+        const startTime = performance.now();
+        const duration = 950;
+        let lastTickStep = -1;
+
+        function animateScore(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(1, elapsed / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const currentVal = finalScore * eased;
+          resultScore.textContent = ${currentVal.toFixed(1)}%;
+
+          const tickStep = Math.floor(t * 14);
+          if (tickStep > lastTickStep && t < 1) {
+            lastTickStep = tickStep;
+            playTone(320 + eased * 360, 0.025, 'sine', 0.02);
+          }
+
+          if (t < 1) {
+            scoreAnimRaf = requestAnimationFrame(animateScore);
+          } else {
+            resultScore.textContent = ${finalScore.toFixed(1)}%;
+            resultGrade.textContent = grade;
+            resultComment.textContent = comment;
+            if (finalScore >= 97) {
+              playTone(659, 0.12, 'sine', 0.07);
+              setTimeout(() => playTone(880, 0.22, 'sine', 0.07), 110);
+            } else if (finalScore >= 92) {
+              playTone(587, 0.15, 'sine', 0.06);
+            } else if (finalScore >= 85) {
+              playTone(494, 0.12, 'sine', 0.05);
+            } else {
+              playTone(330, 0.12, 'triangle', 0.05);
+            }
+          }
+        }
+        scoreAnimRaf = requestAnimationFrame(animateScore);
+      });
+
+      // --- 작품 라이브러리 관리 ---
+      const LIB_STORAGE_KEY = 'rybw_palette_library_v1';
+      let libraryItems = [];
+      let pendingSaveData = null;
+      let activeDetailItem = null;
+
+      function loadLibrary() {
+        try {
+          const raw = localStorage.getItem(LIB_STORAGE_KEY);
+          libraryItems = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(libraryItems)) libraryItems = [];
+        } catch (e) {
+          libraryItems = [];
+        }
+        updateLibraryBadges();
+      }
+
+      function persistLibrary() {
+        try {
+          localStorage.setItem(LIB_STORAGE_KEY, JSON.stringify(libraryItems));
+          return true;
+        } catch (e) {
+          showToast('저장 공간이 부족해 오래된 작품을 정리해 주세요');
+          return false;
+        }
+      }
+
+      function updateLibraryBadges() {
+        const cnt = libraryItems.length;
+        lobbyLibCount.textContent = ${cnt}개;
+        libTotalBadge.textContent = ${cnt};
+      }
+
+      function openLibrary() {
+        lobbyScreen.classList.add('hidden');
+        gameScreen.classList.add('hidden');
+        libraryScreen.classList.remove('hidden');
+        document.body.classList.remove('justify-start');
+        document.body.classList.add('justify-center');
+        renderLibraryGrid();
+      }
+
+      function renderLibraryGrid() {
+        libGrid.innerHTML = '';
+        updateLibraryBadges();
+        if (libraryItems.length === 0) {
+          libEmptyState.classList.remove('hidden');
+          return;
+        }
+        libEmptyState.classList.add('hidden');
+
+        libraryItems.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-2xl bg-[#11141c] border border-white/10 overflow-hidden flex flex-col';
+
+          const thumbWrap = document.createElement('button');
+          thumbWrap.type = 'button';
+          thumbWrap.className = 'relative w-full h-36 bg-[#090b10] overflow-hidden group text-left';
+          const img = document.createElement('img');
+          img.src = item.thumb;
+          img.alt = item.title;
+          img.className = 'w-full h-full object-cover group-hover:scale-105 transition duration-200';
+          thumbWrap.appendChild(img);
+          thumbWrap.addEventListener('click', () => openDetailModal(item));
+
+          const body = document.createElement('div');
+          body.className = 'p-3 flex items-center justify-between gap-2';
+
+          const info = document.createElement('div');
+          info.className = 'min-w-0 flex items-center gap-2';
+          const sw = document.createElement('span');
+          sw.className = 'w-6 h-6 rounded-lg border border-white/20 shrink-0';
+          sw.style.backgroundColor = item.hex || '#090b10';
+          const txt = document.createElement('div');
+          txt.className = 'min-w-0';
+          const tEl = document.createElement('div');
+          tEl.className = 'text-xs font-extrabold text-white truncate';
+          tEl.textContent = item.title;
+          const dEl = document.createElement('div');
+          dEl.className = 'text-[10px] text-gray-400';
+          dEl.textContent = ${item.hex} · ${item.date};
+          txt.appendChild(tEl);
+          txt.appendChild(dEl);
+          info.appendChild(sw);
+          info.appendChild(txt);
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1 shrink-0';
+          const viewBtn = document.createElement('button');
+          viewBtn.type = 'button';
+          viewBtn.className = 'px-2 py-1 rounded-lg bg-[#232734] hover:bg-[#2d3242] text-[11px] font-bold text-gray-200';
+          viewBtn.textContent = '보기';
+          viewBtn.addEventListener('click', () => openDetailModal(item));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'px-2 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/30 text-[11px] font-bold text-red-300';
+          delBtn.textContent = '삭제';
+          delBtn.addEventListener('click', () => {
+            libraryItems = libraryItems.filter((x) => x.id !== item.id);
+            persistLibrary();
+            renderLibraryGrid();
+            showToast('작품이 삭제되었습니다');
+          });
+
+          actions.appendChild(viewBtn);
+          actions.appendChild(delBtn);
+          body.appendChild(info);
+          body.appendChild(actions);
+
+          card.appendChild(thumbWrap);
+          card.appendChild(body);
+          libGrid.appendChild(card);
+        });
+      }
+
+      const saveArtworkModal = document.getElementById('saveArtworkModal');
+      const savePreviewImg = document.getElementById('savePreviewImg');
+      const artworkTitleInput = document.getElementById('artworkTitleInput');
+      const artworkDetailModal = document.getElementById('artworkDetailModal');
+
+      function openDetailModal(item) {
+        activeDetailItem = item;
+        document.getElementById('detailTitle').textContent = item.title;
+        document.getElementById('detailDate').textContent = item.date;
+        document.getElementById('detailImg').src = item.thumb;
+        document.getElementById('detailSwatch').style.backgroundColor = item.hex;
+        document.getElementById('detailHex').textContent = item.hex;
+        document.getElementById('detailRgb').textContent = item.rgb;
+        artworkDetailModal.classList.remove('hidden');
+      }
+
+      function enterMode(mode) {
+        gameMode = mode;
+        lobbyScreen.classList.add('hidden');
+        libraryScreen.classList.add('hidden');
+        gameScreen.classList.remove('hidden');
+        document.body.classList.remove('justify-center');
+        document.body.classList.add('justify-start');
+
+        clearPalette(false);
+        undoStack.length = 0;
+
+        if (mode === 'free') {
+          targetCard.classList.add('hidden');
+          freeCard.classList.remove('hidden');
+          difficultySelect.classList.add('hidden');
+          brushSizeControl.classList.remove('hidden');
+          toolButtons.K.classList.remove('hidden');
+          toolsGrid.className = 'grid grid-cols-6 gap-1 sm:gap-1.5';
+          roundBadge.textContent = 'FREE';
+          showLens = true;
+          toggleLensBtn.textContent = '돋보기 숨기기';
+        } else {
+          freeCard.classList.add('hidden');
+          targetCard.classList.remove('hidden');
+          difficultySelect.classList.remove('hidden');
+          brushSizeControl.classList.add('hidden');
+          toolButtons.K.classList.add('hidden');
+          toolsGrid.className = 'grid grid-cols-5 gap-1.5 sm:gap-2';
+          if (activeTool === 'K') selectTool('R');
+          showLens = true;
+          difficultySelect.value = difficulty;
+          roundNum = 1;
+          pickNewTarget();
+        }
+        resizeCanvas();
+        updateLensPreview();
+      }
+
+      function returnToLobby() {
+        gameScreen.classList.add('hidden');
+        libraryScreen.classList.add('hidden');
+        lobbyScreen.classList.remove('hidden');
+        document.body.classList.remove('justify-start');
+        document.body.classList.add('justify-center');
+        updateLibraryBadges();
+      }
+
+      document.querySelectorAll('.lobby-diff-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          difficulty = btn.getAttribute('data-lobby-diff');
+          document.querySelectorAll('.lobby-diff-btn').forEach((b) => {
+            if (b === btn) {
+              b.className = 'lobby-diff-btn py-2 px-2 rounded-xl text-xs font-bold border border-indigo-500 bg-indigo-500/20 text-indigo-200 transition';
+            } else {
+              b.className = 'lobby-diff-btn py-2 px-2 rounded-xl text-xs font-bold border border-white/10 bg-[#1a1f2c] text-gray-300 hover:border-white/25 transition';
+            }
+          });
+        });
+      });
+
+      document.getElementById('startChallengeBtn').addEventListener('click', () => {
+        initAudio();
+        enterMode('challenge');
+      });
+      document.getElementById('startFreeBtn').addEventListener('click', () => {
+        initAudio();
+        enterMode('free');
+      });
+      document.getElementById('backLobbyBtn').addEventListener('click', returnToLobby);
+
+      document.getElementById('copyHexBtn').addEventListener('click', () => {
+        const hex = freeHexText.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(hex).then(() => showToast(${hex} 복사됨)).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = hex;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showToast(${hex} 복사됨); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      });
+
+      document.getElementById('savePngBtn').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.download = palette-master-${Date.now()}.png;
+        a.href = offCanvas.toDataURL('image/png');
+        a.click();
+        showToast('팔레트 이미지가 저장되었습니다');
+      });
+      brushSizeSlider.addEventListener('input', (e) => {
+        brushSizeVal.textContent = ${e.target.value}px;
+      });
+      function setCanvasBg(bg) {
+        canvasBg = bg;
+        needsRender = true;
+        toggleBgBtn.textContent = canvasBg === 'light' ? '검은 배경' : '하얀 배경';
+        document.querySelectorAll('.bg-choice-btn').forEach((b) => {
+          const isMatch = b.getAttribute('data-bg-choice') === canvasBg;
+          b.className = isMatch
+            ? 'bg-choice-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-indigo-500 bg-indigo-500/20 text-indigo-200 transition'
+            : 'bg-choice-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-white/10 bg-[#11141c] text-gray-300 hover:border-white/25 transition';
+        });
+        updateLensPreview();
+      }
+
+      document.querySelectorAll('.bg-choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setCanvasBg(btn.getAttribute('data-bg-choice'));
+        });
+      });
+
+      toggleBgBtn.addEventListener('click', () => {
+        setCanvasBg(canvasBg === 'dark' ? 'light' : 'dark');
+        showToast(canvasBg === 'light' ? '하얀 배경으로 변경됨' : '검은 배경으로 변경됨');
+      });
+
+      toggleLensBtn.addEventListener('click', () => {
+        showLens = !showLens;
+        toggleLensBtn.textContent = showLens ? '돋보기 숨기기' : '돋보기 보기';
+      });
+      document.getElementById('openLibraryBtn').addEventListener('click', openLibrary);
+      document.getElementById('freeOpenLibBtn').addEventListener('click', openLibrary);
+      document.getElementById('libBackLobbyBtn').addEventListener('click', returnToLobby);
+      document.getElementById('libGoFreeBtn').addEventListener('click', () => {
+        initAudio();
+        enterMode('free');
+      });
+
+      document.getElementById('saveLibraryBtn').addEventListener('click', () => {
+        const res = sampleLens();
+        const thumb = offCanvas.toDataURL('image/png');
+        const [dBgR, dBgG, dBgB] = getBgRgb();
+        const hex = res.hasPaint ? rgbToHex(res.r, res.g, res.b) : rgbToHex(dBgR, dBgG, dBgB);
+        const rgb = res.hasPaint ? RGB(${res.r}, ${res.g}, ${res.b}) : RGB(${dBgR}, ${dBgG}, ${dBgB});
+        pendingSaveData = { thumb, hex, rgb };
+        savePreviewImg.src = thumb;
+        artworkTitleInput.value = 조색 작품 #${libraryItems.length + 1};
+        saveArtworkModal.classList.remove('hidden');
+        artworkTitleInput.focus();
+      });
+
+      document.getElementById('closeSaveModalBtn').addEventListener('click', () => saveArtworkModal.classList.add('hidden'));
+      document.getElementById('cancelSaveBtn').addEventListener('click', () => saveArtworkModal.classList.add('hidden'));
+      document.getElementById('confirmSaveBtn').addEventListener('click', () => {
+        if (!pendingSaveData) return;
+        const title = artworkTitleInput.value.trim() || 조색 작품 #${libraryItems.length + 1};
+        const now = new Date();
+        const dateStr = ${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')};
+        const newItem = {
+          id: art_${Date.now()},
+          title,
+          date: dateStr,
+          thumb: pendingSaveData.thumb,
+          hex: pendingSaveData.hex,
+          rgb: pendingSaveData.rgb
+        };
+        libraryItems.unshift(newItem);
+        if (libraryItems.length > 24) libraryItems.pop();
+        if (persistLibrary()) {
+          updateLibraryBadges();
+          showToast('라이브러리에 저장되었습니다');
+        }
+        saveArtworkModal.classList.add('hidden');
+      });
+
+      document.getElementById('closeDetailBtn').addEventListener('click', () => artworkDetailModal.classList.add('hidden'));
+      document.getElementById('detailDownloadBtn').addEventListener('click', () => {
+        if (!activeDetailItem) return;
+        const a = document.createElement('a');
+        a.download = ${activeDetailItem.title}.png;
+        a.href = activeDetailItem.thumb;
+        a.click();
+        showToast('PNG 이미지가 다운로드되었습니다');
+      });
+
+      document.getElementById('closeResultBtn').addEventListener('click', () => {
+        if (scoreAnimRaf) cancelAnimationFrame(scoreAnimRaf);
+        resultModal.classList.add('hidden');
+      });
+      document.getElementById('retrySameBtn').addEventListener('click', () => {
+        if (scoreAnimRaf) cancelAnimationFrame(scoreAnimRaf);
+        resultModal.classList.add('hidden');
+      });
+      document.getElementById('nextRoundBtn').addEventListener('click', () => {
+        if (scoreAnimRaf) cancelAnimationFrame(scoreAnimRaf);
+        resultModal.classList.add('hidden');
+        roundNum++;
+        clearPalette(false);
+        undoStack.length = 0;
+        pickNewTarget();
+      });
+
+      document.getElementById('undoBtn').addEventListener('click', popUndo);
+      document.getElementById('clearBtn').addEventListener('click', () => {
+        initAudio();
+        clearPalette(true);
+        showToast('팔레트를 비웠습니다');
+      });
+
+      difficultySelect.addEventListener('change', (e) => {
+        difficulty = e.target.value;
+        roundNum = 1;
+        clearPalette(false);
+        undoStack.length = 0;
+        pickNewTarget();
+        showToast('새 난이도로 시작합니다');
+      });
+
+      document.getElementById('muteBtn').addEventListener('click', () => {
+        isMuted = !isMuted;
+        document.getElementById('iconSoundOn').classList.toggle('hidden', isMuted);
+        document.getElementById('iconSoundOff').classList.toggle('hidden', !isMuted);
+      });
+
+      const helpModal = document.getElementById('helpModal');
+      document.getElementById('helpBtn').addEventListener('click', () => helpModal.classList.remove('hidden'));
+      document.getElementById('lobbyHelpBtn').addEventListener('click', () => helpModal.classList.remove('hidden'));
+      document.getElementById('closeHelpBtn').addEventListener('click', () => helpModal.classList.add('hidden'));
+      document.getElementById('confirmHelpBtn').addEventListener('click', () => helpModal.classList.add('hidden'));
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', () => {
+        loadBestScore();
+        loadLibrary();
+        selectTool('R');
+        pickNewTarget();
+        resizeCanvas();
+        updateLensPreview();
+        requestAnimationFrame(render);
+      });
+    })();
+  </script>
+</body>
+</html>
