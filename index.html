@@ -636,7 +636,7 @@
       }
 
       function updateBestScoreUI() {
-        const text = bestScore > 0 ? 최고 기록: ${bestScore.toFixed(1)}% : '최고 기록: -';
+        const text = bestScore > 0 ? `최고 기록: ${bestScore.toFixed(1)}%` : '최고 기록: -';
         bestScoreText.textContent = text;
         lobbyBestBadge.textContent = text;
       }
@@ -739,7 +739,7 @@
           const g = Math.floor(20 + Math.random() * 225);
           const b = Math.floor(20 + Math.random() * 225);
           targetColor = {
-            name: 미지의 색 #${Math.floor(100 + Math.random() * 900)},
+            name: `미지의 색 #${Math.floor(100 + Math.random() * 900)}`,
             cat: '극한 랜덤',
             r, g, b
           };
@@ -757,10 +757,10 @@
             b: clamp(base.b + jitter())
           };
         }
-        targetSwatch.style.backgroundColor = rgb(${targetColor.r}, ${targetColor.g}, ${targetColor.b});
+        targetSwatch.style.backgroundColor = `rgb(${targetColor.r}, ${targetColor.g}, ${targetColor.b})`;
         targetNameEl.textContent = targetColor.name;
         targetCatEl.textContent = targetColor.cat;
-        roundBadge.textContent = R${roundNum};
+        roundBadge.textContent = `R${roundNum}`;
       }
 
       function selectTool(tool) {
@@ -966,17 +966,17 @@
           freeHexText.textContent = '#090B10';
           freeRgbText.textContent = '돋보기를 물감 위로 옮겨보세요';
         } else {
-          const rgbStr = RGB(${res.r}, ${res.g}, ${res.b});
+          const rgbStr = `RGB(${res.r}, ${res.g}, ${res.b})`;
           const hexStr = rgbToHex(res.r, res.g, res.b);
-          lensPreviewSwatch.style.backgroundColor = rgb(${res.r}, ${res.g}, ${res.b});
-          freeLiveSwatch.style.backgroundColor = rgb(${res.r}, ${res.g}, ${res.b});
+          lensPreviewSwatch.style.backgroundColor = `rgb(${res.r}, ${res.g}, ${res.b})`;
+          freeLiveSwatch.style.backgroundColor = `rgb(${res.r}, ${res.g}, ${res.b})`;
           freeHexText.textContent = hexStr;
           freeRgbText.textContent = rgbStr;
           if (res.streakStd > 22) {
             lensStatusText.textContent = '얼룩 있음 (더 섞기)';
             lensStatusText.className = 'text-amber-300 font-semibold';
           } else {
-            lensStatusText.textContent = RGB(${res.r},${res.g},${res.b});
+            lensStatusText.textContent = `RGB(${res.r}, ${res.g}, ${res.b})`;
             lensStatusText.className = 'text-emerald-300 font-semibold';
           }
         }
@@ -1265,13 +1265,13 @@
         resultScore.textContent = '0.0%';
         resultComment.textContent = '색상 일치율을 계산하고 있습니다...';
 
-        modalTargetSwatch.style.backgroundColor = rgb(${targetColor.r}, ${targetColor.g}, ${targetColor.b});
-        modalUserSwatch.style.backgroundColor = rgb(${res.r}, ${res.g}, ${res.b});
-        modalTargetRgb.textContent = RGB(${targetColor.r}, ${targetColor.g}, ${targetColor.b});
-        modalUserRgb.textContent = RGB(${res.r}, ${res.g}, ${res.b});
+        modalTargetSwatch.style.backgroundColor = `rgb(${targetColor.r}, ${targetColor.g}, ${targetColor.b})`;
+        modalUserSwatch.style.backgroundColor = `rgb(${res.r}, ${res.g}, ${res.b})`;
+        modalTargetRgb.textContent = `RGB(${targetColor.r}, ${targetColor.g}, ${targetColor.b})`;
+        modalUserRgb.textContent = `RGB(${res.r}, ${res.g}, ${res.b})`;
 
-        detailColorAcc.textContent = ${colorAcc.toFixed(1)}%;
-        detailStreakPenalty.textContent = streakPenalty > 0.1 ? -${streakPenalty.toFixed(1)}% (얼룩 있음) : '0.0% (매우 균일함)';
+        detailColorAcc.textContent = `${colorAcc.toFixed(1)}%`;
+        detailStreakPenalty.textContent = streakPenalty > 0.1 ? `-${streakPenalty.toFixed(1)}% (얼룩 있음)` : '0.0% (매우 균일함)';
 
         const diffs = [
           { ch: 'R(빨강)', d: targetColor.r - res.r },
@@ -1283,9 +1283,9 @@
         if (Math.abs(top.d) < 10) {
           detailRgbAdvice.textContent = 'TIP: 색상 비율이 목표치에 아주 근접했습니다!';
         } else if (top.d > 0) {
-          detailRgbAdvice.textContent = TIP: ${top.ch} 성분이 조금 부족합니다 (+${Math.round(top.d)}).;
+          detailRgbAdvice.textContent = `TIP: ${top.ch} 성분이 조금 부족합니다 (+${Math.round(top.d)}).`;
         } else {
-          detailRgbAdvice.textContent = TIP: ${top.ch} 성분이 조금 많습니다 (${Math.round(top.d)}).;
+          detailRgbAdvice.textContent = `TIP: ${top.ch} 성분이 조금 많습니다 (${Math.round(top.d)}).`;
         }
 
         resultModal.classList.remove('hidden');
@@ -1301,7 +1301,7 @@
           const t = Math.min(1, elapsed / duration);
           const eased = 1 - Math.pow(1 - t, 3);
           const currentVal = finalScore * eased;
-          resultScore.textContent = ${currentVal.toFixed(1)}%;
+          resultScore.textContent = `${currentVal.toFixed(1)}%`;
 
           const tickStep = Math.floor(t * 14);
           if (tickStep > lastTickStep && t < 1) {
@@ -1312,7 +1312,7 @@
           if (t < 1) {
             scoreAnimRaf = requestAnimationFrame(animateScore);
           } else {
-            resultScore.textContent = ${finalScore.toFixed(1)}%;
+            resultScore.textContent = `${finalScore.toFixed(1)}%`;
             resultGrade.textContent = grade;
             resultComment.textContent = comment;
             if (finalScore >= 97) {
@@ -1359,8 +1359,8 @@
 
       function updateLibraryBadges() {
         const cnt = libraryItems.length;
-        lobbyLibCount.textContent = ${cnt}개;
-        libTotalBadge.textContent = ${cnt};
+        lobbyLibCount.textContent = `${cnt}개`;
+        libTotalBadge.textContent = `${cnt}`;
       }
 
       function openLibrary() {
@@ -1410,7 +1410,7 @@
           tEl.textContent = item.title;
           const dEl = document.createElement('div');
           dEl.className = 'text-[10px] text-gray-400';
-          dEl.textContent = ${item.hex} · ${item.date};
+          dEl.textContent = `${item.hex} · ${item.date}`;
           txt.appendChild(tEl);
           txt.appendChild(dEl);
           info.appendChild(sw);
@@ -1535,26 +1535,26 @@
       document.getElementById('copyHexBtn').addEventListener('click', () => {
         const hex = freeHexText.textContent;
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(hex).then(() => showToast(${hex} 복사됨)).catch(() => {});
+          navigator.clipboard.writeText(hex).then(() => showToast(`${hex} 복사됨`)).catch(() => {});
         } else {
           const ta = document.createElement('textarea');
           ta.value = hex;
           document.body.appendChild(ta);
           ta.select();
-          try { document.execCommand('copy'); showToast(${hex} 복사됨); } catch (e) {}
+          try { document.execCommand('copy'); showToast(`${hex} 복사됨`); } catch (e) {}
           document.body.removeChild(ta);
         }
       });
 
       document.getElementById('savePngBtn').addEventListener('click', () => {
         const a = document.createElement('a');
-        a.download = palette-master-${Date.now()}.png;
+        a.download = `palette-master-${Date.now()}.png`;
         a.href = offCanvas.toDataURL('image/png');
         a.click();
         showToast('팔레트 이미지가 저장되었습니다');
       });
       brushSizeSlider.addEventListener('input', (e) => {
-        brushSizeVal.textContent = ${e.target.value}px;
+        brushSizeVal.textContent = `${e.target.value}px`;
       });
       function setCanvasBg(bg) {
         canvasBg = bg;
@@ -1597,10 +1597,10 @@
         const thumb = offCanvas.toDataURL('image/png');
         const [dBgR, dBgG, dBgB] = getBgRgb();
         const hex = res.hasPaint ? rgbToHex(res.r, res.g, res.b) : rgbToHex(dBgR, dBgG, dBgB);
-        const rgb = res.hasPaint ? RGB(${res.r}, ${res.g}, ${res.b}) : RGB(${dBgR}, ${dBgG}, ${dBgB});
+        const rgb = res.hasPaint ? `RGB(${res.r}, ${res.g}, ${res.b})` : `RGB(${dBgR}, ${dBgG}, ${dBgB})`;
         pendingSaveData = { thumb, hex, rgb };
         savePreviewImg.src = thumb;
-        artworkTitleInput.value = 조색 작품 #${libraryItems.length + 1};
+        artworkTitleInput.value = `조색 작품 #${libraryItems.length + 1}`;
         saveArtworkModal.classList.remove('hidden');
         artworkTitleInput.focus();
       });
@@ -1609,11 +1609,11 @@
       document.getElementById('cancelSaveBtn').addEventListener('click', () => saveArtworkModal.classList.add('hidden'));
       document.getElementById('confirmSaveBtn').addEventListener('click', () => {
         if (!pendingSaveData) return;
-        const title = artworkTitleInput.value.trim() || 조색 작품 #${libraryItems.length + 1};
+        const title = artworkTitleInput.value.trim() || `조색 작품 #${libraryItems.length + 1}`;
         const now = new Date();
-        const dateStr = ${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')};
+        const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
         const newItem = {
-          id: art_${Date.now()},
+          id: `art_${Date.now()}`,
           title,
           date: dateStr,
           thumb: pendingSaveData.thumb,
@@ -1633,7 +1633,7 @@
       document.getElementById('detailDownloadBtn').addEventListener('click', () => {
         if (!activeDetailItem) return;
         const a = document.createElement('a');
-        a.download = ${activeDetailItem.title}.png;
+        a.download = `${activeDetailItem.title}.png`;
         a.href = activeDetailItem.thumb;
         a.click();
         showToast('PNG 이미지가 다운로드되었습니다');
